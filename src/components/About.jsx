@@ -31,6 +31,7 @@ const skills = [
       { name: 'HTML5', logo: techIcons.html5 },
       { name: 'CSS3', logo: techIcons.css3 },
       { name: 'JavaScript', logo: techIcons.javascript },
+      { name: 'TypeScript', logo: techIcons.typescript },
       { name: 'Tailwind CSS', logo: techIcons.tailwindcss },
     ]
   },
@@ -44,6 +45,8 @@ const skills = [
       { name: 'Django', logo: techIcons.django },
       { name: 'MySQL', logo: techIcons.mysql },
       { name: 'PostgreSQL', logo: techIcons.postgresql },
+      { name: 'Prisma', logo: techIcons.prisma },
+      { name: 'Supabase', logo: techIcons.supabase },
     ]
   },
   {
@@ -60,6 +63,7 @@ const skills = [
       { name: 'GitHub', logo: techIcons.github },
       { name: 'SQLite', logo: techIcons.sqlite },
       { name: 'JWT', logo: techIcons.jwt },
+      { name: 'Tauri', logo: techIcons.tauri },
     ]
   },
 ]

@@ -44,11 +44,18 @@ export default function ProjectCard({ project, index, isActive = true, onHoverCh
         style={{ 
           background: c.bg, 
           borderColor: c.border, 
-          display: (project.slug === 'vesta-retail-erp' || project.slug === 'repositorio-academico' || project.slug === 'phishshield' || project.slug === 'dashboard-estadisticas' || project.slug === 'eduflow') ? 'block' : undefined, 
-          padding: (project.slug === 'vesta-retail-erp' || project.slug === 'repositorio-academico' || project.slug === 'phishshield' || project.slug === 'dashboard-estadisticas' || project.slug === 'eduflow') ? 0 : undefined 
+          display: (project.slug === 'kambio' || project.slug === 'vesta-retail-erp' || project.slug === 'repositorio-academico' || project.slug === 'phishshield' || project.slug === 'dashboard-estadisticas' || project.slug === 'eduflow') ? 'block' : undefined, 
+          padding: (project.slug === 'kambio' || project.slug === 'vesta-retail-erp' || project.slug === 'repositorio-academico' || project.slug === 'phishshield' || project.slug === 'dashboard-estadisticas' || project.slug === 'eduflow') ? 0 : undefined 
         }}
       >
-        {project.slug === 'vesta-retail-erp' ? (
+        {project.slug === 'kambio' ? (
+          <img
+            src="/covers/portada_kambio.jpg"
+            alt="Kambio — Finanzas Multimoneda"
+            className={styles.previewScreenshot}
+            style={{ objectPosition: 'center center' }}
+          />
+        ) : project.slug === 'vesta-retail-erp' ? (
           <img
             src="/covers/portada_tienda.webp"
             alt="Vesta Retail ERP"

@@ -1,5 +1,56 @@
 export const projects = [
   {
+    id: 6,
+    slug: 'kambio',
+    title: 'Kambio — Finanzas Multimoneda',
+    description: {
+      es: 'App de finanzas personales offline-first y multiplataforma (Web, iOS PWA, Android .apk y Windows .exe) con tasas en tiempo real (BCV, Binance y Euro) y pagos divididos.',
+      en: 'Offline-first, cross-platform personal finance app (Web, iOS PWA, Android .apk, and Windows .exe) with real-time exchange rates (BCV, Binance, Euro) and split payments.'
+    },
+    longDescription: {
+      es: 'Kambio es una aplicación completa de finanzas personales diseñada para economías multimoneda como Venezuela (USD, USDT y Bs.). Construida sobre un monorepo TypeScript (Turborepo + pnpm) con arquitectura Offline-First en IndexedDB y sincronización automática con una API en Fastify + Prisma + PostgreSQL (Supabase con RLS). Incluye conversión en vivo entre tasa BCV, Binance P2P y Euro, gestión de cuentas por categoría, pagos mixtos divididos en 2 cuentas, control de deudas y gastos fijos, instaladores nativos generados automáticamente con GitHub Actions para Windows (Tauri v2 / Rust) y Android (Capacitor), además de PWA optimizada para iPhone.',
+      en: 'Kambio is a complete personal finance application built for multi-currency economies like Venezuela (USD, USDT, and VES). Built on a TypeScript monorepo (Turborepo + pnpm) with an Offline-First IndexedDB architecture and automatic cloud sync backed by a Fastify + Prisma + PostgreSQL (Supabase with RLS) API. Features live switching between BCV, Binance P2P, and Euro rates, categorized accounts, split payments across two accounts, debt and recurring expense tracking, automated CI/CD native builds via GitHub Actions for Windows (Tauri v2 / Rust) and Android (Capacitor), plus an iOS-ready PWA.'
+    },
+    tags: ['React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Tailwind CSS'],
+    techDetails: [
+      'React 19',
+      'TypeScript',
+      'Vite',
+      'Fastify',
+      'Prisma ORM',
+      'PostgreSQL (Supabase + RLS)',
+      'IndexedDB (Offline-First)',
+      'Tailwind CSS',
+      'Tauri v2 (Rust)',
+      'Capacitor (Android)',
+      'PWA (iOS)',
+      'GitHub Actions CI/CD'
+    ],
+    screenshots: [
+      '/projects/kambio-screenshots/01_landing_hero.png',
+      '/projects/kambio-screenshots/02_features.png',
+      '/projects/kambio-screenshots/03_downloads.png',
+      '/projects/kambio-screenshots/04_auth.png',
+      '/projects/kambio-screenshots/05_promo.jpg',
+    ],
+    color: 'cyan',
+    demoScreenshots: [
+      '/projects/kambio-screenshots/01_landing_hero.png',
+      '/projects/kambio-screenshots/02_features.png',
+      '/projects/kambio-screenshots/03_downloads.png',
+      '/projects/kambio-screenshots/04_auth.png',
+      '/projects/kambio-screenshots/05_promo.jpg',
+    ],
+    demoVideoUrl: '/projects/videos/kambio_demo.mp4',
+    demoUrl: 'https://kambio-ve.vercel.app/',
+    githubUrl: 'https://github.com/JOSS29YTS/app-gasto',
+    status: 'live',
+    learnings: {
+      es: 'Consolidé arquitectura monorepo con TypeScript y esquemas compartidos (Zod), sincronización bidireccional Offline-First con IndexedDB, seguridad en Supabase mediante Row Level Security (RLS) y respaldos automatizados. Además, implementé empaquetado multiplataforma real con Tauri v2 (Windows .exe de ~2 MB) y Capacitor (Android .apk) compilados automáticamente en GitHub Actions.',
+      en: 'Mastered TypeScript monorepo architecture with shared Zod schemas, Offline-First bidirectional sync with IndexedDB, Supabase Row Level Security (RLS) hardening, and automated PostgreSQL backups. Also built real cross-platform packaging with Tauri v2 (~2 MB Windows .exe) and Capacitor (Android .apk) automated via GitHub Actions.'
+    },
+  },
+  {
     id: 3,
     slug: 'vesta-retail-erp',
     title: 'Vesta Retail ERP',

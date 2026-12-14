@@ -311,7 +311,8 @@
 .toolIcon[data-name="JWT"],
 .toolIcon[data-name="Flask"],
 .toolIcon[data-name="Django"],
-.toolIcon[data-name="MySQL"] {
+.toolIcon[data-name="MySQL"],
+.toolIcon[data-name="Prisma"] {
   filter: var(--icon-invert);
   opacity: 0.9;
   transition: filter 0.25s, opacity 0.25s;
@@ -322,7 +323,8 @@
 .tool:hover .toolIcon[data-name="JWT"],
 .tool:hover .toolIcon[data-name="Flask"],
 .tool:hover .toolIcon[data-name="Django"],
-.tool:hover .toolIcon[data-name="MySQL"] {
+.tool:hover .toolIcon[data-name="MySQL"],
+.tool:hover .toolIcon[data-name="Prisma"] {
   filter: var(--icon-invert-hover);
   opacity: 1;
 }
@@ -331,14 +333,16 @@
 [data-theme='light'] .toolIcon[data-name="Express"],
 [data-theme='light'] .toolIcon[data-name="Flask"],
 [data-theme='light'] .toolIcon[data-name="Django"],
-[data-theme='light'] .toolIcon[data-name="MySQL"] {
+[data-theme='light'] .toolIcon[data-name="MySQL"],
+[data-theme='light'] .toolIcon[data-name="Prisma"] {
   filter: none !important;
 }
 
 [data-theme='light'] .tool:hover .toolIcon[data-name="Express"],
 [data-theme='light'] .tool:hover .toolIcon[data-name="Flask"],
 [data-theme='light'] .tool:hover .toolIcon[data-name="Django"],
-[data-theme='light'] .tool:hover .toolIcon[data-name="MySQL"] {
+[data-theme='light'] .tool:hover .toolIcon[data-name="MySQL"],
+[data-theme='light'] .tool:hover .toolIcon[data-name="Prisma"] {
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12)) !important;
 }
 

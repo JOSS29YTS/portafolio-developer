@@ -9,6 +9,7 @@ import styles from './Projects.module.css'
 
 const ALL_TAGS = [
   'React',
+  'TypeScript',
   'Node.js',
   'MySQL',
   'Python/Django',

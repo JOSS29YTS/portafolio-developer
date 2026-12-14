@@ -9,9 +9,9 @@ export const config = {
 }
 
 export const stats = [
-  { value: 5, suffix: '+', labelKey: 'projects' },
+  { value: 6, suffix: '+', labelKey: 'projects' },
   { value: 4, suffix: '+', labelKey: 'years' },
-  { value: 12, suffix: '+', labelKey: 'tech' },
+  { value: 16, suffix: '+', labelKey: 'tech' },
   { value: 6, suffix: '+', labelKey: 'lang' },
-  { value: 2, suffix: '+', labelKey: 'prod' },
+  { value: 4, suffix: '+', labelKey: 'prod' },
 ]
