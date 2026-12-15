@@ -1,3 +1,22 @@
+/* Reading progress bar */
+.progressTrack {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 150;
+  background: transparent;
+  pointer-events: none;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+  box-shadow: 0 0 10px var(--accent);
+  transition: width 0.08s linear;
+}
+
 .section {
   padding: 8rem 2rem 6rem;
   background: var(--bg-base);
@@ -7,6 +26,19 @@
 .container {
   max-width: 720px;
   margin: 0 auto;
+}
+
+.layout {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 720px) 240px;
+  gap: 3rem;
+  align-items: start;
+}
+
+.mainCol {
+  min-width: 0;
 }
 
 .backLink {
@@ -37,10 +69,16 @@
   flex-wrap: wrap;
 }
 
-.date {
+.date,
+.readTime {
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--text-muted);
+}
+
+.metaDot {
+  color: var(--accent);
+  font-family: var(--font-mono);
 }
 
 .tags {
@@ -81,6 +119,7 @@
   margin: 2rem 0 0.75rem;
   color: var(--text-primary);
   letter-spacing: -0.01em;
+  scroll-margin-top: 96px;
 }
 
 .content h3 {
@@ -89,6 +128,7 @@
   font-weight: 600;
   margin: 1.5rem 0 0.5rem;
   color: var(--text-primary);
+  scroll-margin-top: 96px;
 }
 
 .content p {
@@ -201,6 +241,143 @@
 
 .notFound .backLink {
   margin-bottom: 0;
+}
+
+/* Terminal code block card */
+.codeCard {
+  margin: 1.5rem 0;
+  border-radius: var(--radius-sm);
+  border: 0.5px solid var(--border);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.codeHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.9rem;
+  background: var(--terminal-bg-bar, rgba(255, 255, 255, 0.02));
+  border-bottom: 0.5px solid var(--terminal-border-bar, var(--border));
+}
+
+.codeDots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.codeDots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dotRed { background: #FF2079; }
+.dotYellow { background: #FFEA00; }
+.dotGreen { background: #00FF88; }
+
+.codeLang {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: lowercase;
+  margin-right: auto;
+}
+
+.copyCodeBtn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0.5px solid var(--terminal-copy-border, var(--border));
+  border-radius: 5px;
+  padding: 0.2rem 0.55rem;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.copyCodeBtn:hover {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--terminal-copy-bg-hover, var(--accent-dim));
+}
+
+.copyCodeDone {
+  color: var(--green) !important;
+  border-color: var(--green) !important;
+}
+
+.codePre {
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  margin: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+/* Sticky Table of Contents sidebar */
+.tocSidebar {
+  position: relative;
+}
+
+.tocSticky {
+  position: sticky;
+  top: 6.5rem;
+  padding-left: 1rem;
+  border-left: 1px solid var(--border);
+}
+
+.tocTitle {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.tocList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.tocLink {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding-left: 0.65rem;
+  margin-left: -1rem;
+  border-left: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.tocLink:hover {
+  color: var(--text-primary);
+}
+
+.tocSub {
+  padding-left: 1.25rem;
+  font-size: 12px;
+}
+
+.tocActive {
+  color: var(--accent) !important;
+  border-left-color: var(--accent);
+  font-weight: 500;
+}
+
+@media (max-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 720px;
+  }
+  .tocSidebar {
+    display: none;
+  }
 }
 
 @media (max-width: 600px) {

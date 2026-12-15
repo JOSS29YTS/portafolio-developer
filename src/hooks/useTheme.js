@@ -34,7 +34,23 @@ export default function useTheme() {
     } catch { /* localStorage blocked */ }
   }, [theme])
 
-  const toggle = () => setTheme(t => t === DARK ? LIGHT : DARK)
+  useEffect(() => {
+    const onExternalTheme = (e) => {
+      if (e.detail === LIGHT || e.detail === DARK) {
+        setTheme(e.detail)
+      }
+    }
+    window.addEventListener('portfolio-theme-change', onExternalTheme)
+    return () => window.removeEventListener('portfolio-theme-change', onExternalTheme)
+  }, [])
+
+  const toggle = () => {
+    setTheme(t => {
+      const next = t === DARK ? LIGHT : DARK
+      window.dispatchEvent(new CustomEvent('portfolio-theme-change', { detail: next }))
+      return next
+    })
+  }
 
   return { theme, toggle, isDark: theme === DARK }
 }

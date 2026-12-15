@@ -55,11 +55,27 @@ export default function DemoWarningModal({ demoUrl, projectColor = 'cyan', onClo
     return () => clearInterval(interval)
   }, [])
 
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (fired.current) return
+        fired.current = true
+        setVisible(false)
+        setTimeout(() => onCloseRef.current(), 250)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
   return (
     <AnimatePresence>
       {visible && (
         <motion.div
           className={styles.overlay}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="demo-warning-title"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -89,7 +105,7 @@ export default function DemoWarningModal({ demoUrl, projectColor = 'cyan', onClo
               </div>
             </div>
 
-            <h3 className={styles.title}>{t('demoWarning.title')}</h3>
+            <h3 id="demo-warning-title" className={styles.title}>{t('demoWarning.title')}</h3>
 
             <p className={styles.message}>{t('demoWarning.message')}</p>
 
@@ -107,10 +123,10 @@ export default function DemoWarningModal({ demoUrl, projectColor = 'cyan', onClo
             </p>
 
             <div className={styles.btnRow}>
-              <button className={styles.btnCancel} onClick={handleCancel}>
+              <button type="button" className={styles.btnCancel} onClick={handleCancel}>
                 {t('demoWarning.cancel')}
               </button>
-              <button className={styles.btnPrimary} onClick={goToDemo}>
+              <button type="button" className={styles.btnPrimary} onClick={goToDemo}>
                 {t('demoWarning.gotIt')}
               </button>
             </div>

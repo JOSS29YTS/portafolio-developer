@@ -6,6 +6,7 @@ import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import ScrollToTop from './components/ScrollToTop'
 import PageTransition from './components/PageTransition'
+import CommandPalette from './components/CommandPalette'
 import Home from './pages/Home'
 import CyberpunkLoader from './components/CyberpunkLoader'
 import './index.css'
@@ -24,6 +25,7 @@ function AppContent() {
     <>
       <ScrollToTop />
       <Navbar />
+      <CommandPalette />
       <main id="main-content">
         <Suspense fallback={<CyberpunkLoader />}>
           <PageTransition>

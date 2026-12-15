@@ -32,7 +32,7 @@ if (!SITE_URL) {
 
 // Fallback if not defined
 if (!SITE_URL) {
-  SITE_URL = 'https://ale.dev'
+  SITE_URL = 'https://portafolio-developer-ten.vercel.app'
   console.warn(`WARNING: VITE_SITE_URL not found in environment or .env. Using fallback: ${SITE_URL}`)
 }
 

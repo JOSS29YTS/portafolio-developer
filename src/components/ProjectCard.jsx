@@ -50,10 +50,12 @@ export default function ProjectCard({ project, index, isActive = true, onHoverCh
       >
         {project.slug === 'kambio' ? (
           <img
-            src="/covers/portada_kambio.jpg"
+            src="/covers/portada_kambio.webp"
             alt="Kambio — Finanzas Multimoneda"
             className={styles.previewScreenshot}
             style={{ objectPosition: 'center center' }}
+            loading="lazy"
+            decoding="async"
           />
         ) : project.slug === 'vesta-retail-erp' ? (
           <img
@@ -85,10 +87,12 @@ export default function ProjectCard({ project, index, isActive = true, onHoverCh
           />
         ) : project.slug === 'eduflow' ? (
           <img
-            src="/covers/portada_uneweb.jpg"
+            src="/covers/portada_uneweb.webp"
             alt="EduFlow"
             className={styles.previewScreenshot}
             style={{ objectPosition: 'center 30%' }}
+            loading="lazy"
+            decoding="async"
           />
         ) : (
           <div className={styles.mockBrowser}>

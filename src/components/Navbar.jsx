@@ -31,13 +31,16 @@ export default function Navbar() {
   const visibleRatios = useRef({})
 
   useEffect(() => {
-    if (pathname !== '/') {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setActiveSection('')
-      return
+    if (!menuOpen) return
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMenuOpen(false)
     }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [menuOpen])
 
-    setActiveSection('home')
+  useEffect(() => {
+    if (pathname !== '/') return
 
     let observer
 
@@ -73,6 +76,8 @@ export default function Navbar() {
     }
   }, [pathname])
 
+  const currentSection = pathname === '/' ? (activeSection || 'home') : ''
+
   return (
     <>
       <a href="#main-content" className={styles.skipLink}>
@@ -87,7 +92,8 @@ export default function Navbar() {
               <a
                 key={l.label}
                 href={l.href}
-                className={activeSection === l.section ? styles.active : ''}
+                className={currentSection === l.section ? styles.active : ''}
+                aria-current={currentSection === l.section ? 'location' : undefined}
                 onClick={() => setMenuOpen(false)}
               >
                 {t(`nav.${l.section}`)}
@@ -101,15 +107,31 @@ export default function Navbar() {
             <Link
               to="/blog"
               className={pathname.startsWith('/blog') ? styles.active : ''}
+              aria-current={pathname.startsWith('/blog') ? 'page' : undefined}
               onClick={() => setMenuOpen(false)}
             >
               {t('nav.blog')}
             </Link>
           </div>
 
-          {/* Controles del lado derecho: toggle de tema + toggle de idioma + hamburguesa */}
+          {/* Controles del lado derecho: Ctrl+K + toggle de idioma + toggle de tema + hamburguesa */}
           <div className={styles.actions}>
             <button
+              type="button"
+              className={styles.cmdBtn}
+              onClick={() => window.dispatchEvent(new CustomEvent('open-command-palette'))}
+              aria-label={language === 'es' ? 'Abrir paleta de comandos (Ctrl+K)' : 'Open command palette (Ctrl+K)'}
+              title={language === 'es' ? 'Buscar (Ctrl+K)' : 'Search (Ctrl+K)'}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <span>Ctrl K</span>
+            </button>
+
+            <button
+              type="button"
               className={styles.langBtn}
               onClick={toggleLanguage}
               aria-label={language === 'es' ? 'Cambiar a inglés' : 'Change to Spanish'}
@@ -119,10 +141,11 @@ export default function Navbar() {
             </button>
 
             <button
+              type="button"
               className={styles.themeBtn}
               onClick={toggle}
-              aria-label={isDark ? 'Activar modo claro' : 'Activar modo oscuro'}
-              title={isDark ? 'Modo claro' : 'Modo oscuro'}
+              aria-label={isDark ? (language === 'es' ? 'Activar modo claro' : 'Switch to light mode') : (language === 'es' ? 'Activar modo oscuro' : 'Switch to dark mode')}
+              title={isDark ? (language === 'es' ? 'Modo claro' : 'Light mode') : (language === 'es' ? 'Modo oscuro' : 'Dark mode')}
             >
               {isDark ? (
                 /* Sol — visible en modo oscuro para activar el claro */
@@ -146,9 +169,10 @@ export default function Navbar() {
             </button>
 
             <button
+              type="button"
               className={styles.menuBtn}
               onClick={() => setMenuOpen(v => !v)}
-              aria-label="Toggle menu"
+              aria-label={language === 'es' ? (menuOpen ? 'Cerrar menú' : 'Abrir menú') : (menuOpen ? 'Close menu' : 'Open menu')}
               aria-expanded={menuOpen}
             >
               <span className={menuOpen ? styles.x1 : ''}></span>

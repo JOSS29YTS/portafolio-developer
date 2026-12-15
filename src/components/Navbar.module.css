@@ -99,6 +99,39 @@
   gap: 8px;
 }
 
+/* ── Botón Command Palette (Ctrl+K) ── */
+.cmdBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: var(--radius-sm);
+  border: 0.5px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+  flex-shrink: 0;
+}
+.cmdBtn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+@media (max-width: 768px) {
+  .cmdBtn span {
+    display: none;
+  }
+  .cmdBtn {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
 /* ── Botón toggle de tema ── */
 .themeBtn {
   display: flex;

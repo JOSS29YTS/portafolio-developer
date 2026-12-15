@@ -5,6 +5,7 @@ import { config } from '../data/portfolioConfig'
 import { useLanguage } from '../context/LanguageContext'
 import Hero from '../components/Hero'
 import Stats from '../components/Stats'
+import GitHubActivity from '../components/GitHubActivity'
 import Projects from '../components/Projects'
 import Timeline from '../components/Timeline'
 import Courses from '../components/Courses'
@@ -60,11 +61,8 @@ export default function Home() {
         <meta property="og:description" content={language === 'es' ? "Portafolio profesional de Alejandro Villa, estudiante de Ingeniería de Sistemas en la USM. Especializado en desarrollo React Full-Stack, IA y visión computacional." : "Professional portfolio of Alejandro Villa, Systems Engineering student at USM. Specialized in React Full-Stack development, AI, and computer vision."} />
         <meta property="og:type" content="website" />
         
-        {/* SEO Canonical y Hreflang */}
+        {/* SEO Canonical */}
         <link rel="canonical" href={config.domain} />
-        <link rel="alternate" hreflang="es" href={config.domain} />
-        <link rel="alternate" hreflang="en" href={config.domain} />
-        <link rel="alternate" hreflang="x-default" href={config.domain} />
         
         <script type="application/ld+json">
           {JSON.stringify(personSchema)}
@@ -87,6 +85,12 @@ export default function Home() {
 
       <Reveal delay={0.05}>
         <Stats />
+      </Reveal>
+
+      <Reveal delay={0.05}>
+        <ErrorBoundary>
+          <GitHubActivity />
+        </ErrorBoundary>
       </Reveal>
 
       <Reveal delay={0.05}>

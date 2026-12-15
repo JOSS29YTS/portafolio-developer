@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { Helmet } from 'react-helmet-async'
 import { getProjectBySlug } from '../data/projects'
 import { colorMap } from '../data/colorMap'
@@ -8,10 +8,11 @@ import { config } from '../data/portfolioConfig'
 import { useLanguage } from '../context/LanguageContext'
 import useReducedMotion from '../hooks/useReducedMotion'
 import Reveal from '../components/Reveal'
+import ScreenshotLightbox from '../components/ScreenshotLightbox'
 import styles from './ProjectDetail.module.css'
 
 
-function ScreenshotImage({ src, alt, className }) {
+function ScreenshotImage({ src, alt, className, onOpen }) {
   const [hasError, setHasError] = useState(false)
   const { t } = useLanguage()
 
@@ -32,13 +33,28 @@ function ScreenshotImage({ src, alt, className }) {
   }
 
   return (
-    <img
-      src={src}
-      alt={alt}
-      className={className}
-      loading="lazy"
-      onError={() => setHasError(true)}
-    />
+    <button
+      type="button"
+      onClick={onOpen}
+      style={{
+        padding: 0,
+        border: 'none',
+        background: 'transparent',
+        cursor: 'zoom-in',
+        display: 'block',
+        width: '100%',
+        textAlign: 'left',
+      }}
+      aria-label={`Ampliar ${alt}`}
+    >
+      <img
+        src={src}
+        alt={alt}
+        className={className}
+        loading="lazy"
+        onError={() => setHasError(true)}
+      />
+    </button>
   )
 }
 
@@ -46,7 +62,9 @@ function CopyButton({ value, copyKey, copiedKey, onCopy, className }) {
   const copied = copiedKey === copyKey
   return (
     <button
+      type="button"
       className={className}
+      aria-label={copied ? 'Copiado al portapapeles' : 'Copiar al portapapeles'}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(value)
@@ -74,12 +92,21 @@ function CopyButton({ value, copyKey, copiedKey, onCopy, className }) {
 export default function ProjectDetail() {
   const { slug } = useParams()
   const [copiedKey, setCopiedKey] = useState(null)
+  const [lightboxIndex, setLightboxIndex] = useState(null)
+  const copyTimerRef = useRef(null)
   const { language, t } = useLanguage()
   const reducedMotion = useReducedMotion()
 
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+    }
+  }, [])
+
   const handleCopy = (key) => {
     setCopiedKey(key)
-    setTimeout(() => setCopiedKey(null), 2000)
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+    copyTimerRef.current = setTimeout(() => setCopiedKey(null), 2000)
   }
   const project = getProjectBySlug(slug)
   const c = project ? colorMap[project.color] || colorMap.cyan : null
@@ -94,16 +121,22 @@ export default function ProjectDetail() {
     )
   }
 
+  const projectUrl = `${config.domain}/proyecto/${project.slug}`
+  const projectImage = project.screenshots?.[0] ? `${config.domain}${project.screenshots[0]}` : `${config.domain}/og-image.jpg`
+
   const projectSchema = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareSourceCode',
     'name': project.title,
     'description': project.description[language],
+    'url': projectUrl,
+    'image': projectImage,
     'codeRepository': project.githubUrl || undefined,
     'programmingLanguage': project.techDetails || undefined,
     'author': {
       '@type': 'Person',
-      'name': `${config.name} Villa`
+      'name': `${config.name} Villa`,
+      'url': config.domain
     }
   }
 
@@ -112,14 +145,16 @@ export default function ProjectDetail() {
       <Helmet>
         <title>{project.title} · Ale</title>
         <meta name="description" content={project.description[language]} />
+        <link rel="canonical" href={projectUrl} />
         <meta property="og:title" content={`${project.title} · Ale`} />
         <meta property="og:description" content={project.description[language]} />
         <meta property="og:type" content="article" />
-        <meta property="og:image" content={project.screenshots?.[0] ? `${config.domain}${project.screenshots[0]}` : `${config.domain}/og-image.jpg`} />
+        <meta property="og:url" content={projectUrl} />
+        <meta property="og:image" content={projectImage} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={`${project.title} · Ale`} />
         <meta name="twitter:description" content={project.description[language]} />
-        <meta name="twitter:image" content={project.screenshots?.[0] ? `${config.domain}${project.screenshots[0]}` : `${config.domain}/og-image.jpg`} />
+        <meta name="twitter:image" content={projectImage} />
         <script type="application/ld+json">
           {JSON.stringify(projectSchema)}
         </script>
@@ -164,7 +199,7 @@ export default function ProjectDetail() {
               <a
                 href={project.demoUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className={styles.btnDemo}
                 style={{ background: c.accent }}
               >
@@ -175,7 +210,7 @@ export default function ProjectDetail() {
               </a>
             ) : null}
             {project.githubUrl && (
-              <a href={project.githubUrl} target="_blank" rel="noreferrer" className={styles.btnGithub}>
+              <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className={styles.btnGithub}>
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
                 </svg>
@@ -198,7 +233,9 @@ export default function ProjectDetail() {
               <video
                 src={project.demoVideoUrl}
                 poster={project.screenshots?.[0]}
-                autoPlay
+                preload="metadata"
+                autoPlay={!reducedMotion}
+                controls={reducedMotion}
                 loop
                 muted
                 playsInline
@@ -218,6 +255,7 @@ export default function ProjectDetail() {
                   src={src}
                   alt={`${project.title} screenshot ${i + 1}`}
                   className={styles.screenshot}
+                  onOpen={() => setLightboxIndex(i)}
                 />
               ))}
             </div>
@@ -384,6 +422,18 @@ export default function ProjectDetail() {
           </Reveal>
         )}
       </article>
+
+      <AnimatePresence>
+        {lightboxIndex !== null && project.screenshots?.length > 0 && (
+          <ScreenshotLightbox
+            images={project.screenshots}
+            initialIndex={lightboxIndex}
+            projectTitle={project.title}
+            accentColor={c.accent}
+            onClose={() => setLightboxIndex(null)}
+          />
+        )}
+      </AnimatePresence>
     </>
   )
 }

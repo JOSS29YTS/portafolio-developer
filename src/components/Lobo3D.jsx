@@ -1,8 +1,9 @@
-import { Suspense, useRef, useCallback } from 'react'
+import { Suspense, useRef, useCallback, useEffect } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls, useGLTF, Center } from '@react-three/drei'
 import * as THREE from 'three'
 import { useLanguage } from '../context/LanguageContext'
+import useReducedMotion from '../hooks/useReducedMotion'
 import styles from './Lobo3D.module.css'
 
 /* ─── Constants ────────────────────────────────────────────────── */
@@ -11,11 +12,29 @@ const SNAP_SPEED        = 0.08    // speed to lerp back to starting rotation on 
 const SNAP_THRESHOLD    = 0.001   // snap tolerance
 
 /* ─── Real 3D Wolf Model Component ────────────────────────────── */
-function WolfModel({ isInteracting }) {
+function WolfModel({ isInteracting, reducedMotion }) {
   // Load the GLTF/GLB model from public folder
   const { scene } = useGLTF('/lobo.glb')
   const groupRef = useRef()
   const snapping = useRef(false)
+
+  // Configure shadows & metallic PBR finish once when scene loads
+  useEffect(() => {
+    scene.traverse((child) => {
+      if (child.isMesh) {
+        child.castShadow = true
+        child.receiveShadow = true
+        if (child.material) {
+          // Equilibrio perfecto: metalness medio para brillo de cromo sin tragarse toda la luz, roughness pulido
+          child.material.roughness = 0.28
+          child.material.metalness = 0.45
+        }
+      }
+    })
+    return () => {
+      document.body.style.cursor = 'auto'
+    }
+  }, [scene])
 
   // Auto-rotation and interactive snap-back logic
   useFrame(() => {
@@ -46,20 +65,9 @@ function WolfModel({ isInteracting }) {
       return
     }
 
-    // Default slow idle auto-rotation
-    group.rotation.y += AUTO_ROTATE_SPEED
-  })
-
-  // Ensure the model receives and casts shadows if configured, and has shiny material highlights
-  scene.traverse((child) => {
-    if (child.isMesh) {
-      child.castShadow = true
-      child.receiveShadow = true
-      if (child.material) {
-        // Equilibrio perfecto: metalness medio para brillo de cromo sin tragarse toda la luz, roughness pulido
-        child.material.roughness = 0.28
-        child.material.metalness = 0.45
-      }
+    // Default slow idle auto-rotation (paused when prefers-reduced-motion is enabled)
+    if (!reducedMotion) {
+      group.rotation.y += AUTO_ROTATE_SPEED
     }
   })
 
@@ -79,7 +87,7 @@ function WolfModel({ isInteracting }) {
 }
 
 /* ─── Cyberpunk Neon Lighting Setup ───────────────────────────── */
-function Scene() {
+function Scene({ reducedMotion }) {
   const isInteracting  = useRef(false)
   const controlsRef    = useRef()
 
@@ -118,7 +126,7 @@ function Scene() {
       />
 
       <Suspense fallback={null}>
-        <WolfModel isInteracting={isInteracting} />
+        <WolfModel isInteracting={isInteracting} reducedMotion={reducedMotion} />
       </Suspense>
 
       <OrbitControls
@@ -139,6 +147,7 @@ function Scene() {
 /* ─── Public Component ──────────────────────────────────────────── */
 export default function Lobo3D() {
   const { t } = useLanguage()
+  const reducedMotion = useReducedMotion()
 
   return (
     <div className={styles.wrapper}>
@@ -152,7 +161,7 @@ export default function Lobo3D() {
         style={{ width: '100%', height: '100%', display: 'block' }}
         gl={{ alpha: true, antialias: true }}
       >
-        <Scene />
+        <Scene reducedMotion={reducedMotion} />
       </Canvas>
       <div className={styles.baseGlow} />
     </div>

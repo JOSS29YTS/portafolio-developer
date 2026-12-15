@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../context/LanguageContext'
 import styles from './Avatar3D.module.css'
 
@@ -7,9 +7,27 @@ const Lobo3D = lazy(() => import('./Lobo3D'))
 
 export default function Avatar3D() {
   const { t } = useLanguage()
+  const sectionRef = useRef(null)
+  const [shouldLoad3D, setShouldLoad3D] = useState(() => typeof IntersectionObserver === 'undefined')
+
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el || shouldLoad3D) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoad3D(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '250px' }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [shouldLoad3D])
 
   return (
-    <section id="3d" className={styles.section}>
+    <section id="3d" ref={sectionRef} className={styles.section}>
       <div className={styles.container}>
 
         <div className={styles.header}>
@@ -41,7 +59,7 @@ export default function Avatar3D() {
               <div className={styles.holoCard}>
                 <div className={styles.scanlines} />
                 <div className={styles.flicker} />
-                <img src="/avatar.webp" alt="Avatar holográfico" className={styles.holoImg} />
+                <img src="/avatar.webp" alt="Avatar holográfico" className={styles.holoImg} loading="lazy" decoding="async" />
                 <div className={styles.holoOverlay} />
                 <div className={styles.holoBeam} />
               </div>
@@ -66,15 +84,23 @@ export default function Avatar3D() {
             </div>
 
             <div className={styles.wolfWrapper}>
-              <Suspense fallback={
-                <div className={styles.loadingBox}>
+              {shouldLoad3D ? (
+                <Suspense fallback={
+                  <div className={styles.loadingBox}>
+                    <span className={styles.loadingDot} />
+                    <span className={styles.loadingDot} />
+                    <span className={styles.loadingDot} />
+                  </div>
+                }>
+                  <Lobo3D />
+                </Suspense>
+              ) : (
+                <div className={styles.loadingBox} aria-hidden="true">
                   <span className={styles.loadingDot} />
                   <span className={styles.loadingDot} />
                   <span className={styles.loadingDot} />
                 </div>
-              }>
-                <Lobo3D />
-              </Suspense>
+              )}
             </div>
 
             <p className={styles.hint}>
