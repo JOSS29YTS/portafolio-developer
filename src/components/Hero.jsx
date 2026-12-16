@@ -1,12 +1,27 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { motion, useScroll, useTransform } from 'framer-motion'
 import { config } from '../data/portfolioConfig'
 import useTypewriter from '../hooks/useTypewriter'
+import useReducedMotion from '../hooks/useReducedMotion'
 import { useLanguage } from '../context/LanguageContext'
 import FloatingIcons from './FloatingIcons'
 import styles from './Hero.module.css'
 
 export default function Hero() {
   const { language, t } = useLanguage()
+  const reducedMotion = useReducedMotion()
+  const heroRef = useRef(null)
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  })
+
+  // Multi-layer depth separation (compositor-only transform/opacity)
+  const gridY = useTransform(scrollYProgress, [0, 1], [0, 64])
+  const glowY = useTransform(scrollYProgress, [0, 1], [0, 130])
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, 48])
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.2])
 
   const phrases = useMemo(() => {
     return language === 'es' ? [
@@ -30,13 +45,22 @@ export default function Hero() {
     : '/CV_Alejandro_Villa_EN.pdf'
 
   return (
-    <section id="home" className={styles.hero}>
-      <div className={styles.dotGrid} />
+    <section id="home" ref={heroRef} className={styles.hero}>
+      <motion.div
+        className={styles.dotGrid}
+        style={reducedMotion ? undefined : { y: gridY }}
+      />
       <div className={styles.scanLine} />
-      <div className={styles.glow} />
+      <motion.div
+        className={styles.glow}
+        style={reducedMotion ? undefined : { x: '-50%', y: glowY }}
+      />
       <FloatingIcons />
 
-      <div className={styles.content}>
+      <motion.div
+        className={styles.content}
+        style={reducedMotion ? undefined : { y: contentY, opacity: contentOpacity }}
+      >
         <div className={styles.tagLine}>
           <span className={styles.tagDot} />
           <span className={styles.tagMono}>
@@ -87,7 +111,7 @@ export default function Hero() {
             </a>
           )}
         </div>
-      </div>
+      </motion.div>
 
       <div className={styles.scrollIndicator}>
         <svg width="20" height="28" viewBox="0 0 20 28" fill="none">

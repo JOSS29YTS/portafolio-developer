@@ -1,9 +1,10 @@
-import { Suspense, useRef, useCallback, useEffect } from 'react'
+import { Suspense, useRef, useCallback, useEffect, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { OrbitControls, useGLTF, Center } from '@react-three/drei'
+import { OrbitControls, useGLTF, Center, Environment, ContactShadows } from '@react-three/drei'
 import * as THREE from 'three'
 import { useLanguage } from '../context/LanguageContext'
 import useReducedMotion from '../hooks/useReducedMotion'
+import ErrorBoundary from './ErrorBoundary'
 import styles from './Lobo3D.module.css'
 
 /* ─── Constants ────────────────────────────────────────────────── */
@@ -12,7 +13,7 @@ const SNAP_SPEED        = 0.08    // speed to lerp back to starting rotation on 
 const SNAP_THRESHOLD    = 0.001   // snap tolerance
 
 /* ─── Real 3D Wolf Model Component ────────────────────────────── */
-function WolfModel({ isInteracting, reducedMotion }) {
+function WolfModel({ isInteracting, reducedMotion, isVisible }) {
   // Load the GLTF/GLB model from public folder
   const { scene } = useGLTF('/lobo.glb')
   const groupRef = useRef()
@@ -39,7 +40,7 @@ function WolfModel({ isInteracting, reducedMotion }) {
   // Auto-rotation and interactive snap-back logic
   useFrame(() => {
     const group = groupRef.current
-    if (!group) return
+    if (!group || !isVisible) return
 
     if (isInteracting.current) {
       // User is actively dragging, reset snapping to restart on release
@@ -87,7 +88,7 @@ function WolfModel({ isInteracting, reducedMotion }) {
 }
 
 /* ─── Cyberpunk Neon Lighting Setup ───────────────────────────── */
-function Scene({ reducedMotion }) {
+function Scene({ reducedMotion, isVisible, isLowEnd }) {
   const isInteracting  = useRef(false)
   const controlsRef    = useRef()
 
@@ -96,8 +97,11 @@ function Scene({ reducedMotion }) {
 
   return (
     <>
+      {/* Studio environment map for crisp metallic reflections without washing out neon lights */}
+      {!isLowEnd && <Environment preset="studio" environmentIntensity={0.42} />}
+
       {/* Balanced ambient light for depth contrast without total darkness */}
-      <ambientLight intensity={0.55} color="#FFFFFF" />
+      <ambientLight intensity={0.45} color="#FFFFFF" />
 
       {/* Cyberpunk neon color palette lights - angled frontally to paint the metallic mesh */}
       {/* Cyan light from front-left */}
@@ -115,7 +119,7 @@ function Scene({ reducedMotion }) {
       {/* Pure white key light directly from front-center to ensure clarity */}
       <directionalLight 
         position={[0, 0, 4]} 
-        intensity={1.8} 
+        intensity={1.6} 
         color="#FFFFFF" 
       />
       {/* Rim light from top-back to make edges pop */}
@@ -126,17 +130,28 @@ function Scene({ reducedMotion }) {
       />
 
       <Suspense fallback={null}>
-        <WolfModel isInteracting={isInteracting} reducedMotion={reducedMotion} />
+        <WolfModel isInteracting={isInteracting} reducedMotion={reducedMotion} isVisible={isVisible} />
       </Suspense>
+
+      {!isLowEnd && (
+        <ContactShadows
+          position={[0, -1.22, 0]}
+          opacity={0.4}
+          scale={4.5}
+          blur={2.4}
+          far={2.8}
+          frames={1}
+        />
+      )}
 
       <OrbitControls
         ref={controlsRef}
         enablePan={false}
         enableRotate={true}
-        enableZoom={true}
+        enableZoom={false}
+        enableDamping={true}
+        dampingFactor={0.08}
         rotateSpeed={0.8}
-        minDistance={1.5}
-        maxDistance={6.0}
         onStart={onStart}
         onEnd={onEnd}
       />
@@ -144,25 +159,76 @@ function Scene({ reducedMotion }) {
   )
 }
 
+/* ─── Graceful Fallback Component ──────────────────────────────── */
+function WebGLFallback({ language }) {
+  return (
+    <div className={styles.fallback}>
+      <img src="/avatar.webp" alt="Avatar 3D fallback" className={styles.fallbackImg} loading="lazy" />
+      <span className={styles.fallbackText}>
+        {language === 'es' ? 'Vista previa estática (WebGL pausado)' : 'Static preview (WebGL paused)'}
+      </span>
+    </div>
+  )
+}
+
 /* ─── Public Component ──────────────────────────────────────────── */
 export default function Lobo3D() {
-  const { t } = useLanguage()
+  const { language, t } = useLanguage()
   const reducedMotion = useReducedMotion()
+  const wrapperRef = useRef(null)
+  const [isVisible, setIsVisible] = useState(true)
+  const [contextLost, setContextLost] = useState(false)
+
+  const isLowEnd =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.hardwareConcurrency === 'number' &&
+    navigator.hardwareConcurrency <= 4
+
+  // Pause WebGL render loop automatically when scrolled out of viewport
+  useEffect(() => {
+    const el = wrapperRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { rootMargin: '120px' }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  const handleCreated = useCallback(({ gl }) => {
+    const canvas = gl.domElement
+    const onLost = (e) => {
+      e.preventDefault()
+      setContextLost(true)
+    }
+    const onRestored = () => setContextLost(false)
+    canvas.addEventListener('webglcontextlost', onLost, false)
+    canvas.addEventListener('webglcontextrestored', onRestored, false)
+  }, [])
 
   return (
-    <div className={styles.wrapper}>
+    <div ref={wrapperRef} className={styles.wrapper}>
       <div className={styles.badge}>
         <span className={styles.badgeDot} />
         {t('avatar3d.dragToRotate')}
       </div>
-      <Canvas
-        camera={{ position: [0, 0, 3.8], fov: 45 }}
-        dpr={[1, 2]}
-        style={{ width: '100%', height: '100%', display: 'block' }}
-        gl={{ alpha: true, antialias: true }}
-      >
-        <Scene reducedMotion={reducedMotion} />
-      </Canvas>
+      <ErrorBoundary fallback={<WebGLFallback language={language} />}>
+        {contextLost ? (
+          <WebGLFallback language={language} />
+        ) : (
+          <Canvas
+            camera={{ position: [0, 0, 3.8], fov: 45 }}
+            dpr={isLowEnd ? [1, 1.5] : [1, 2]}
+            frameloop={isVisible ? 'always' : 'demand'}
+            style={{ width: '100%', height: '100%', display: 'block' }}
+            gl={{ alpha: true, antialias: !isLowEnd, powerPreference: 'high-performance' }}
+            onCreated={handleCreated}
+          >
+            <Scene reducedMotion={reducedMotion} isVisible={isVisible} isLowEnd={isLowEnd} />
+          </Canvas>
+        )}
+      </ErrorBoundary>
       <div className={styles.baseGlow} />
     </div>
   )

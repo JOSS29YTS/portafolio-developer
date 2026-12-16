@@ -204,6 +204,9 @@
   transform: translateY(-2px);
   box-shadow: 0 0 20px var(--btn-hover-glow);
 }
+.btnPrimary:active {
+  transform: scale(0.97);
+}
 
 .btnSecondary {
   display: inline-flex;
@@ -216,11 +219,14 @@
   padding: 12px 24px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  transition: border-color 0.2s, color 0.2s;
+  transition: border-color 0.2s, color 0.2s, transform 0.15s;
 }
 .btnSecondary:hover {
   border-color: var(--accent);
   color: var(--accent-bright);
+}
+.btnSecondary:active {
+  transform: scale(0.97);
 }
 
 .btnGhost {
@@ -235,11 +241,14 @@
   padding: 12px 18px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  transition: color 0.2s, border-color 0.2s;
+  transition: color 0.2s, border-color 0.2s, transform 0.15s;
 }
 .btnGhost:hover {
   color: var(--accent-bright);
   border-color: var(--accent-dim);
+}
+.btnGhost:active {
+  transform: scale(0.97);
 }
 
 .scrollIndicator {

@@ -1,10 +1,61 @@
-import { motion } from 'framer-motion'
+import { useRef } from 'react'
+import { motion, useScroll, useTransform } from 'framer-motion'
 import Tilt from 'react-parallax-tilt'
 import { config } from '../data/portfolioConfig'
 import { techIcons } from '../data/techIcons'
 import { useLanguage } from '../context/LanguageContext'
 import useReducedMotion from '../hooks/useReducedMotion'
 import styles from './About.module.css'
+
+const HIGHLIGHT_KEYWORDS = new Set([
+  'react,', 'node.js,', 'mysql', 'python.', 'react', 'node.js', 'python',
+  'usm', 'full-stack', 'backend', 'frontend', 'frontend—'
+])
+
+function WordSpan({ word, progress, range, isAccent }) {
+  const opacity = useTransform(progress, range, [0.28, 1])
+  return (
+    <motion.span
+      style={{ opacity }}
+      className={isAccent ? styles.wordAccent : styles.wordSpan}
+    >
+      {word}{' '}
+    </motion.span>
+  )
+}
+
+function ScrollWordReveal({ text, reducedMotion }) {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start 0.9', 'end 0.58'],
+  })
+
+  if (reducedMotion) {
+    return <p className={styles.text}>{text}</p>
+  }
+
+  const words = text.split(' ')
+  return (
+    <p ref={ref} className={styles.text}>
+      {words.map((word, i) => {
+        const start = i / words.length
+        const end = Math.min(1, start + 1.4 / words.length)
+        const normalized = word.toLowerCase().replace(/^—/, '')
+        const isAccent = HIGHLIGHT_KEYWORDS.has(normalized)
+        return (
+          <WordSpan
+            key={`${i}-${word}`}
+            word={word}
+            progress={scrollYProgress}
+            range={[start, end]}
+            isAccent={isAccent}
+          />
+        )
+      })}
+    </p>
+  )
+}
 
 const containerVariants = {
   hidden: {},
@@ -109,14 +160,10 @@ export default function About() {
             <span className={styles.label}>{t('about.label')}</span>
             <h2 className={styles.title}>{t('about.title')}</h2>
             {t('about.text1') && (
-              <p className={styles.text}>
-                {t('about.text1')}
-              </p>
+              <ScrollWordReveal text={t('about.text1')} reducedMotion={reducedMotion} />
             )}
             {t('about.text2') && (
-              <p className={styles.text}>
-                {t('about.text2')}
-              </p>
+              <ScrollWordReveal text={t('about.text2')} reducedMotion={reducedMotion} />
             )}
 
             <div className={styles.actionsRow}>

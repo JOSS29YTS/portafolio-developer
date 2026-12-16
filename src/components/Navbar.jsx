@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import useTheme from '../hooks/useTheme'
+import useReducedMotion from '../hooks/useReducedMotion'
 import { useLanguage } from '../context/LanguageContext'
 import styles from './Navbar.module.css'
 
@@ -20,6 +22,7 @@ export default function Navbar() {
   const [activeSection, setActiveSection] = useState('')
   const { pathname } = useLocation()
   const { isDark, toggle } = useTheme()
+  const reducedMotion = useReducedMotion()
   const { language, toggleLanguage, t } = useLanguage()
 
   useEffect(() => {
@@ -88,17 +91,27 @@ export default function Navbar() {
           <Link to="/" className={styles.logo}>ale<span>.dev</span></Link>
 
           <div className={`${styles.links} ${menuOpen ? styles.open : ''}`}>
-            {pathname === '/' && NAV_LINKS.filter(l => l.section !== 'blog').map(l => (
-              <a
-                key={l.label}
-                href={l.href}
-                className={currentSection === l.section ? styles.active : ''}
-                aria-current={currentSection === l.section ? 'location' : undefined}
-                onClick={() => setMenuOpen(false)}
-              >
-                {t(`nav.${l.section}`)}
-              </a>
-            ))}
+            {pathname === '/' && NAV_LINKS.filter(l => l.section !== 'blog').map(l => {
+              const isActive = currentSection === l.section
+              return (
+                <a
+                  key={l.label}
+                  href={l.href}
+                  className={isActive ? styles.active : ''}
+                  aria-current={isActive ? 'location' : undefined}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {t(`nav.${l.section}`)}
+                  {isActive && !reducedMotion && (
+                    <motion.span
+                      layoutId="navActiveIndicator"
+                      className={styles.activeIndicator}
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    />
+                  )}
+                </a>
+              )
+            })}
             {pathname !== '/' && (
               <Link to="/" onClick={() => setMenuOpen(false)}>
                 {t('nav.home')}
@@ -111,6 +124,13 @@ export default function Navbar() {
               onClick={() => setMenuOpen(false)}
             >
               {t('nav.blog')}
+              {pathname.startsWith('/blog') && !reducedMotion && (
+                <motion.span
+                  layoutId="navActiveIndicator"
+                  className={styles.activeIndicator}
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                />
+              )}
             </Link>
           </div>
 

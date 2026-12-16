@@ -116,6 +116,18 @@
   font-weight: 300;
 }
 
+.wordSpan {
+  display: inline;
+  will-change: opacity;
+}
+
+.wordAccent {
+  display: inline;
+  color: var(--accent);
+  font-weight: 500;
+  will-change: opacity;
+}
+
 .actionsRow {
   display: flex;
   align-items: center;

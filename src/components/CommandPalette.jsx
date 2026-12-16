@@ -266,10 +266,10 @@ export default function CommandPalette() {
         >
           <motion.div
             className={styles.modal}
-            initial={reducedMotion ? false : { opacity: 0, scale: 0.96, y: -12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={reducedMotion ? undefined : { opacity: 0, scale: 0.96, y: -12 }}
-            transition={{ duration: 0.16, ease: 'easeOut' }}
+            initial={reducedMotion ? false : { opacity: 0, scale: 0.96, y: -10, filter: 'blur(8px)' }}
+            animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+            exit={reducedMotion ? undefined : { opacity: 0, scale: 0.97, y: -6, filter: 'blur(6px)', transition: { duration: 0.12, ease: 'easeIn' } }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Search bar */}
